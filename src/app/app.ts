@@ -1,12 +1,49 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { EmployeeService, Employee } from './services/employee.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrls: ['./app.css']
 })
-export class App {
-  protected readonly title = signal('employee-frontend');
+export class App implements OnInit {
+
+  employees: Employee[] = [];
+
+  constructor(
+    private employeeService: EmployeeService,
+    private cd: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.loadEmployees();
+  }
+
+  loadEmployees(): void {
+
+    this.employeeService.getEmployees().subscribe({
+
+      next: (data: Employee[]) => {
+
+        console.log("Employees received:", data);
+
+        this.employees = data;
+
+        console.log("Employees Length:", this.employees.length);
+
+        this.cd.detectChanges();
+
+      },
+
+      error: (err) => {
+        console.error(err);
+      }
+
+    });
+
+  }
+
 }
